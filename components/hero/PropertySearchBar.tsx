@@ -120,7 +120,7 @@ export function PropertySearchBar({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-30 mx-auto mt-10 max-w-7xl lg:mt-14"
+      className="relative z-30 mx-auto mt-4 max-w-7xl scroll-mt-28 sm:mt-6 lg:mt-8"
     >
       <form
         onSubmit={handleFindProperty}
@@ -138,8 +138,9 @@ export function PropertySearchBar({
                 className={cn(
                   'relative lg:col-span-2',
                   field.key === 'location' && 'lg:col-span-3',
+                  field.key === 'propertyType' && 'lg:col-span-2',
                   field.key === 'priceRange' && 'lg:col-span-3',
-                  idx > 0 && 'lg:border-l lg:border-slate-200/80'
+                  idx > 0 && 'lg:border-l lg:border-[#d5e3f8]'
                 )}
               >
                 <button
@@ -151,18 +152,18 @@ export function PropertySearchBar({
                   }
                   aria-expanded={isOpen}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left transition-colors',
+                    'flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-left transition-colors',
                     isOpen
-                      ? 'bg-[#1769ff]/8 ring-1 ring-[#1769ff]/25'
-                      : 'hover:bg-[#f3f5f8]/90'
+                      ? 'bg-[#1769ff]/10 ring-1 ring-[#1769ff]/30'
+                      : 'hover:bg-[#eaf2ff]/80'
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f3f5f8] text-[#1769ff]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e7f0ff] text-[#1769ff]">
                       <Icon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#17243a]/55">
+                      <p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.1em] text-[#102a56]/60">
                         {field.label}
                       </p>
                       <p className="truncate text-sm font-semibold text-[#102a56]">

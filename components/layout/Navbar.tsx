@@ -23,6 +23,22 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    label: string,
+    href: string
+  ) => {
+    setActiveItem(label);
+    setMobileOpen(false);
+    const targetId = href.replace(/^#/, '');
+    const target = document.getElementById(targetId);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', href);
+    }
+  };
+
   const triggerAction = (action: 'Login' | 'Get Started') => {
     onActionClick?.(action);
     if (action === 'Get Started') {
@@ -60,7 +76,7 @@ export function Navbar({
         className={cn(
           'w-full transition-all duration-300',
           scrolled
-            ? 'border-b border-slate-200/90 bg-white/92 backdrop-blur-xl shadow-[0_12px_36px_-15px_rgba(16,42,86,0.14)]'
+            ? 'border-b border-[#bfdbfe]/80 bg-[#eff5ff]/92 backdrop-blur-xl shadow-[0_12px_36px_-15px_rgba(16,42,86,0.16)]'
             : 'border-b border-white/70 bg-gradient-to-b from-[#061226]/55 to-[#061226]/20 backdrop-blur-md'
         )}
       >
@@ -102,7 +118,7 @@ export function Navbar({
               <a
                 key={item.label}
                 href={item.href}
-                onClick={() => setActiveItem(item.label)}
+                onClick={(e) => handleNavClick(e, item.label, item.href)}
                 className={cn(
                   'relative rounded-full px-4 py-2 text-sm font-medium transition-colors',
                   scrolled
@@ -134,9 +150,8 @@ export function Navbar({
 
         {/* Right Side Actions */}
         <div className="hidden items-center gap-2.5 md:flex">
-          <button
-            type="button"
-            onClick={() => triggerAction('Login')}
+          <Link
+            href="/admin/login"
             className={cn(
               'rounded-full px-4 py-2 text-sm font-semibold transition',
               scrolled
@@ -145,7 +160,7 @@ export function Navbar({
             )}
           >
             Login
-          </button>
+          </Link>
           <motion.button
             type="button"
             whileHover={{ scale: 1.02 }}
@@ -196,10 +211,7 @@ export function Navbar({
                 <a
                   key={item.label}
                   href={item.href}
-                  onClick={() => {
-                    setActiveItem(item.label);
-                    setMobileOpen(false);
-                  }}
+                  onClick={(e) => handleNavClick(e, item.label, item.href)}
                   className={cn(
                     'rounded-xl px-4 py-2.5 text-sm font-semibold transition',
                     activeItem === item.label
@@ -213,16 +225,13 @@ export function Navbar({
             </nav>
 
             <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-200/80 pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  triggerAction('Login');
-                }}
-                className="rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-[#17243a]"
+              <Link
+                href="/admin/login"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-[#17243a]"
               >
                 Login
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => {

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Building2, RotateCcw, Sparkles } from 'lucide-react';
+import { Building2, RotateCcw } from 'lucide-react';
 import {
   LUXURY_PROPERTIES,
   type LuxuryProperty,
@@ -42,14 +42,29 @@ function matchesPriceRange(price: number, mode: string, range: string): boolean 
   return true;
 }
 
-export function HeroSearchAndProperties() {
+export function HeroSearchAndProperties({
+  initialProperties = LUXURY_PROPERTIES,
+}: {
+  initialProperties?: LuxuryProperty[];
+}) {
   const [criteria, setCriteria] = useState<PropertySearchCriteria>(DEFAULT_CRITERIA);
   const [quickTab, setQuickTab] = useState<(typeof QUICK_TABS)[number]>('All Properties');
-  const [savedIds, setSavedIds] = useState<string[]>(['prop-villa-azure']);
+  const [savedIds, setSavedIds] = useState<string[]>(() =>
+    initialProperties[0] ? [initialProperties[0].id] : []
+  );
   const [selectedProperty, setSelectedProperty] = useState<LuxuryProperty | null>(null);
 
+  const handleSelectProperty = (prop: LuxuryProperty) => {
+    setSelectedProperty(prop);
+    if (/^[a-f0-9]{24}$/i.test(prop.id)) {
+      void fetch(`/api/properties/${prop.id}/view`, { method: 'POST' }).catch(
+        () => undefined
+      );
+    }
+  };
+
   const filteredProperties = useMemo(() => {
-    return LUXURY_PROPERTIES.filter((prop) => {
+    return initialProperties.filter((prop) => {
       if (
         criteria.location !== 'All Locations' &&
         prop.location !== criteria.location
@@ -82,7 +97,7 @@ export function HeroSearchAndProperties() {
       }
       return true;
     });
-  }, [criteria, quickTab]);
+  }, [criteria, quickTab, initialProperties]);
 
   const toggleSave = (id: string) => {
     setSavedIds((prev) =>
@@ -125,16 +140,16 @@ export function HeroSearchAndProperties() {
           className="flex flex-col justify-between gap-6 border-b border-slate-200/80 pb-8 lg:flex-row lg:items-end"
         >
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1769ff]/20 bg-[#1769ff]/8 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769ff]">
-              <Sparkles className="h-3.5 w-3.5" />
-              Signature Collection
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#1769ff]/20 bg-[#1769ff]/8 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769ff]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1769ff]" />
+              Current Portfolio
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-[#102a56] sm:text-4xl">
-              Featured Luxury Properties
+              Featured Residences
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#17243a]/75 sm:text-base">
-              Handpicked contemporary villas, glass penthouses, and oceanfront
-              estates curated across premier coastal and metropolitan markets.
+              Browse active listings and private leases across Malibu, Beverly
+              Hills, Manhattan, Miami Beach, and Aspen.
             </p>
           </div>
 
@@ -202,7 +217,7 @@ export function HeroSearchAndProperties() {
               <PropertyCard
                 key={property.id}
                 property={property}
-                onSelect={setSelectedProperty}
+                onSelect={handleSelectProperty}
                 isSaved={savedIds.includes(property.id)}
                 onToggleSave={toggleSave}
               />

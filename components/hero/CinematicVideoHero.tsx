@@ -23,7 +23,7 @@ import {
   Award,
   Building2,
   Compass,
-  Sparkles,
+  MapPin,
   Users,
 } from 'lucide-react';
 import { HeroAmbient3DLoader } from './HeroAmbient3DLoader';
@@ -141,9 +141,17 @@ const emptySubscribe = () => () => {};
 export function CinematicVideoHero({
   hasMp4,
   hasWebm,
+  heroBadge = 'MALIBU · TRIBECA · MIAMI · ASPEN',
+  heroHeading = 'Private Homes',
+  heroHighlight = 'Coast to Skyline.',
+  heroDescription = 'Direct representation for coastal villas, waterfront compounds, and full-floor penthouses across our four flagship markets.',
 }: {
   hasMp4: boolean;
   hasWebm: boolean;
+  heroBadge?: string;
+  heroHeading?: string;
+  heroHighlight?: string;
+  heroDescription?: string;
 }) {
   const prefersReducedMotion = useReducedMotion();
   const isClient = useSyncExternalStore(
@@ -357,8 +365,8 @@ export function CinematicVideoHero({
               }}
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/12 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-sky-100 backdrop-blur-md shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)]">
-                <Sparkles className="h-3.5 w-3.5 text-sky-300" />
-                EXCLUSIVE REAL ESTATE COLLECTION
+                <MapPin className="h-3.5 w-3.5 text-sky-300" />
+                {heroBadge}
               </span>
             </motion.div>
 
@@ -374,9 +382,9 @@ export function CinematicVideoHero({
               }}
               className="text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-white drop-shadow-[0_10px_28px_rgba(4,12,28,0.45)] sm:text-5xl md:text-6xl lg:text-[4.15rem]"
             >
-              Discover A World
+              {heroHeading}
               <span className="mt-1 block bg-gradient-to-r from-white via-[#cbe3ff] to-[#60a5fa] bg-clip-text text-transparent">
-                Beyond Ordinary.
+                {heroHighlight}
               </span>
             </motion.h1>
 
@@ -392,8 +400,7 @@ export function CinematicVideoHero({
               }}
               className="max-w-xl text-base leading-relaxed text-slate-100/90 sm:text-lg"
             >
-              Experience exceptional properties, timeless architecture, and
-              extraordinary living spaces designed for your future.
+              {heroDescription}
             </motion.p>
 
             {/* Primary & Secondary CTA Buttons */}
@@ -490,7 +497,7 @@ export function CinematicVideoHero({
       </div>
 
       {/* Minimal Scroll Cue Only (No video player control bar) */}
-      <div className="relative z-20 flex justify-center pb-7 pt-2">
+      <div className="relative z-20 flex justify-center pb-14 pt-2 sm:pb-16">
         <button
           type="button"
           onClick={handleScrollDown}

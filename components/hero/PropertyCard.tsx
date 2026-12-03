@@ -35,7 +35,7 @@ export function PropertyCard({
       viewport={{ once: true, margin: '-40px' }}
       whileHover={{ y: -6 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex flex-col overflow-hidden rounded-[26px] border border-slate-200/85 bg-white shadow-[0_14px_38px_-18px_rgba(16,42,86,0.12)] transition-shadow hover:border-[#1769ff]/35 hover:shadow-[0_24px_55px_-20px_rgba(23,105,255,0.22)]"
+      className="group flex flex-col overflow-hidden rounded-[26px] border border-[#d5e3f8] bg-white/95 shadow-[0_14px_38px_-18px_rgba(16,42,86,0.14)] transition-shadow hover:border-[#1769ff]/45 hover:shadow-[0_24px_55px_-20px_rgba(23,105,255,0.22)]"
     >
       {/* Photo Container */}
       <div

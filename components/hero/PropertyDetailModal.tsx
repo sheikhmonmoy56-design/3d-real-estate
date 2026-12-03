@@ -55,6 +55,46 @@ function PropertyDetailModalBody({
 }) {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [requested, setRequested] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [visitorName, setVisitorName] = useState('');
+  const [visitorEmail, setVisitorEmail] = useState('');
+  const [visitDate, setVisitDate] = useState(() =>
+    new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10)
+  );
+  const [submittingTour, setSubmittingTour] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+
+  const handleBookTour = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBookingError(null);
+    setSubmittingTour(true);
+    try {
+      const res = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: visitorName,
+          customerEmail: visitorEmail,
+          propertyId: /^[a-f0-9]{24}$/i.test(property.id)
+            ? property.id
+            : undefined,
+          propertyTitle: property.title,
+          scheduledDate: visitDate,
+          timeSlot: '11:00 AM',
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not submit request');
+      setRequested(true);
+      setBookingOpen(false);
+    } catch (err) {
+      setBookingError(
+        err instanceof Error ? err.message : 'Unable to book viewing'
+      );
+    } finally {
+      setSubmittingTour(false);
+    }
+  };
 
   return (
         <div
@@ -231,10 +271,54 @@ function PropertyDetailModalBody({
                           Private viewing request registered with {property.agent.name}.
                         </span>
                       </div>
+                    ) : bookingOpen ? (
+                      <form onSubmit={handleBookTour} className="space-y-2.5 rounded-2xl border border-slate-200 bg-[#f3f5f8] p-3">
+                        {bookingError && (
+                          <p className="text-[11px] font-semibold text-red-600">{bookingError}</p>
+                        )}
+                        <input
+                          required
+                          value={visitorName}
+                          onChange={(e) => setVisitorName(e.target.value)}
+                          placeholder="Your Full Name"
+                          className="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                        />
+                        <input
+                          required
+                          type="email"
+                          value={visitorEmail}
+                          onChange={(e) => setVisitorEmail(e.target.value)}
+                          placeholder="Your Email Address"
+                          className="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                        />
+                        <input
+                          required
+                          type="date"
+                          value={visitDate}
+                          onChange={(e) => setVisitDate(e.target.value)}
+                          className="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setBookingOpen(false)}
+                            className="h-9 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={submittingTour}
+                            className="btn-primary-blue h-9 flex-1 rounded-full text-xs font-semibold text-white"
+                          >
+                            {submittingTour ? 'Booking...' : 'Confirm Viewing'}
+                          </button>
+                        </div>
+                      </form>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setRequested(true)}
+                        onClick={() => setBookingOpen(true)}
                         className="btn-primary-blue h-11 w-full rounded-full text-sm font-semibold text-white transition active:scale-[0.98]"
                       >
                         Request Private Viewing
