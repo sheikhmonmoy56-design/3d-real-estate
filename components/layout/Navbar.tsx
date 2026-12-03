@@ -1,283 +1,260 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Building2,
-  Menu,
-  X,
-  User,
-  ShieldCheck,
-  LogOut,
-  Heart,
-  ChevronRight,
-} from 'lucide-react';
+import { Building2, Menu, X, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/properties', label: 'Properties' },
-  { href: '/buy', label: 'Buy' },
-  { href: '/rent', label: 'Rent' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
+const NAV_ITEMS = [
+  { label: 'Home', href: '#home' },
+  { label: 'Properties', href: '#properties' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#footer-contact' },
 ];
 
-export function Navbar() {
-  const pathname = usePathname();
-  const { data: session, status } = useSession();
-  const [mobileOpen, setMobileOpen] = useState(false);
+export function Navbar({
+  onActionClick,
+}: {
+  onActionClick?: (action: 'Login' | 'Get Started') => void;
+}) {
   const [scrolled, setScrolled] = useState(false);
+  const [activeItem, setActiveItem] = useState('Home');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const triggerAction = (action: 'Login' | 'Get Started') => {
+    onActionClick?.(action);
+    if (action === 'Get Started') {
+      const target =
+        document.getElementById('properties') ??
+        document.getElementById('search-panel');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setNotice(
+      action === 'Login'
+        ? 'Private Client Login — Enter your credentials via the ELITE ESTATES concierge desk.'
+        : 'Begin your search below to discover curated luxury residences.'
+    );
+  };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const closeMobile = () => setMobileOpen(false);
-
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-50 transition-all duration-300',
-        scrolled
-          ? 'border-b border-slate-200/80 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl'
-          : 'border-b border-slate-200/50 bg-white/75 backdrop-blur-md'
-      )}
-    >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Identity */}
+    <header className="fixed inset-x-0 top-0 z-50">
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className={cn(
+          'w-full transition-all duration-300',
+          scrolled
+            ? 'border-b border-slate-200/90 bg-white/92 backdrop-blur-xl shadow-[0_12px_36px_-15px_rgba(16,42,86,0.14)]'
+            : 'border-b border-white/70 bg-gradient-to-b from-[#061226]/55 to-[#061226]/20 backdrop-blur-md'
+        )}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
+        {/* Brand Logo */}
         <Link
-          href="/"
-          className="group flex items-center gap-3 focus:outline-none"
+          href="#home"
+          onClick={() => setActiveItem('Home')}
+          className="group flex items-center gap-2.5 focus:outline-none"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 text-white shadow-md shadow-blue-600/25 transition-transform duration-300 group-hover:scale-105">
-            <Building2 className="h-5 w-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-serif text-xl font-semibold tracking-[0.14em] text-slate-950">
-              ELITE ESTATES
+          <span
+            className={cn(
+              'flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-105',
+              scrolled
+                ? 'bg-gradient-to-br from-[#1769ff] to-[#102a56] text-white shadow-md shadow-[#1769ff]/25'
+                : 'border border-white/35 bg-white/18 text-white backdrop-blur-md'
+            )}
+          >
+            <Building2 className="h-4.5 w-4.5" />
+          </span>
+          <span
+            className={cn(
+              'text-sm font-extrabold tracking-[0.16em] transition-colors sm:text-base',
+              scrolled ? 'text-[#102a56]' : 'text-white'
+            )}
+          >
+            ELITE{' '}
+            <span className={scrolled ? 'text-[#1769ff]' : 'text-sky-300'}>
+              ESTATES
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-blue-700">
-              3D Architectural Portfolio
-            </span>
-          </div>
+          </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
-        >
-          {NAV_LINKS.map((link) => {
-            const active =
-              link.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(link.href);
+        {/* Desktop Navigation Links */}
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeItem === item.label;
             return (
-              <Link
-                key={link.href}
-                href={link.href}
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setActiveItem(item.label)}
                 className={cn(
                   'relative rounded-full px-4 py-2 text-sm font-medium transition-colors',
-                  active
-                    ? 'text-blue-700'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-950'
+                  scrolled
+                    ? isActive
+                      ? 'text-[#1769ff]'
+                      : 'text-[#17243a]/75 hover:text-[#102a56]'
+                    : isActive
+                      ? 'text-white'
+                      : 'text-white/80 hover:text-white'
                 )}
               >
-                {link.label}
-                {active && (
+                {item.label}
+                {isActive && (
                   <motion.span
-                    layoutId="nav-active-pill"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 -z-10 rounded-full border border-blue-200/80 bg-blue-50/90"
+                    layoutId="floating-nav-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={cn(
+                      'absolute inset-0 -z-10 rounded-full',
+                      scrolled
+                        ? 'bg-[#1769ff]/8 ring-1 ring-[#1769ff]/20'
+                        : 'bg-white/20 ring-1 ring-white/40'
+                    )}
                   />
                 )}
-              </Link>
+              </a>
             );
           })}
         </nav>
 
-        {/* Auth & Portal Actions */}
-        <div className="hidden items-center gap-3 lg:flex">
-          {status === 'loading' ? (
-            <div className="h-9 w-28 animate-pulse rounded-full bg-slate-100" />
-          ) : session?.user ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/dashboard"
-                className={cn(
-                  'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition',
-                  pathname.startsWith('/dashboard')
-                    ? 'border-blue-600 bg-blue-50 text-blue-700'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
-                )}
-              >
-                <Heart className="h-3.5 w-3.5 text-blue-600" />
-                <span>Dashboard</span>
-              </Link>
-
-              {session.user.role === 'admin' && (
-                <Link
-                  href="/admin"
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition',
-                    pathname.startsWith('/admin')
-                      ? 'border-blue-700 bg-blue-700 text-white'
-                      : 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
-                  )}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Admin</span>
-                </Link>
-              )}
-
-              <button
-                type="button"
-                onClick={() => signOut({ callbackUrl: '/' })}
-                aria-label="Sign out"
-                title={`Signed in as ${session.user.name}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-950"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2.5">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-              >
-                <User className="h-4 w-4 text-slate-500" />
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                className="blue-glow-btn inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-white transition"
-              >
-                Client Portal
-              </Link>
-            </div>
-          )}
+        {/* Right Side Actions */}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <button
+            type="button"
+            onClick={() => triggerAction('Login')}
+            className={cn(
+              'rounded-full px-4 py-2 text-sm font-semibold transition',
+              scrolled
+                ? 'text-[#17243a] hover:bg-[#f3f5f8] hover:text-[#102a56]'
+                : 'text-white/90 hover:bg-white/15 hover:text-white'
+            )}
+          >
+            Login
+          </button>
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => triggerAction('Get Started')}
+            className={cn(
+              'group inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-all',
+              scrolled
+                ? 'btn-primary-blue text-white'
+                : 'bg-white text-[#1769ff] shadow-[0_12px_28px_-10px_rgba(4,12,28,0.5)] hover:bg-[#f3f5f8]'
+            )}
+          >
+            <span>Get Started</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </motion.button>
         </div>
 
-        {/* Mobile Hamburger */}
+        {/* Mobile Menu Toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 lg:hidden"
+          className={cn(
+            'inline-flex h-10 w-10 items-center justify-center rounded-xl border transition md:hidden',
+            scrolled
+              ? 'border-slate-200/80 bg-[#f3f5f8] text-[#102a56] hover:bg-white'
+              : 'border-white/30 bg-white/15 text-white hover:bg-white/25'
+          )}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
-      </div>
+        </div>
+      </motion.div>
 
-      {/* Mobile Drawer */}
+      {/* Responsive Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.22 }}
-            className="overflow-hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl lg:hidden"
+            className="glass-nav mx-4 mt-2 max-w-7xl overflow-hidden rounded-2xl p-4 sm:mx-6 md:hidden"
           >
-            <div className="space-y-1 px-4 py-5">
-              {NAV_LINKS.map((link) => {
-                const active =
-                  link.href === '/'
-                    ? pathname === '/'
-                    : pathname.startsWith(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMobile}
-                    className={cn(
-                      'flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition',
-                      active
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    )}
-                  >
-                    <span>{link.label}</span>
-                    <ChevronRight className="h-4 w-4 opacity-50" />
-                  </Link>
-                );
-              })}
+            <nav className="flex flex-col space-y-1">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => {
+                    setActiveItem(item.label);
+                    setMobileOpen(false);
+                  }}
+                  className={cn(
+                    'rounded-xl px-4 py-2.5 text-sm font-semibold transition',
+                    activeItem === item.label
+                      ? 'bg-[#1769ff]/10 text-[#1769ff]'
+                      : 'text-[#17243a] hover:bg-[#f3f5f8]'
+                  )}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
 
-              <div className="my-3 border-t border-slate-200 pt-3">
-                {session?.user ? (
-                  <div className="space-y-2">
-                    <div className="px-4 py-1 text-xs text-slate-500">
-                      Signed in as{' '}
-                      <span className="font-semibold text-slate-800">
-                        {session.user.name}
-                      </span>
-                    </div>
-                    <Link
-                      href="/dashboard"
-                      onClick={closeMobile}
-                      className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Heart className="h-4 w-4 text-blue-600" />
-                        Client Dashboard
-                      </span>
-                      <ChevronRight className="h-4 w-4" />
-                    </Link>
-                    {session.user.role === 'admin' && (
-                      <Link
-                        href="/admin"
-                        onClick={closeMobile}
-                        className="flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800"
-                      >
-                        <span className="flex items-center gap-2">
-                          <ShieldCheck className="h-4 w-4" />
-                          Admin Console
-                        </span>
-                        <ChevronRight className="h-4 w-4" />
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        closeMobile();
-                        signOut({ callbackUrl: '/' });
-                      }}
-                      className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Sign Out
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <Link
-                      href="/login"
-                      onClick={closeMobile}
-                      className="flex items-center justify-center rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-800"
-                    >
-                      Sign In
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={closeMobile}
-                      className="blue-glow-btn flex items-center justify-center rounded-xl py-2.5 text-sm font-semibold text-white"
-                    >
-                      Register
-                    </Link>
-                  </div>
-                )}
-              </div>
+            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-200/80 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  triggerAction('Login');
+                }}
+                className="rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-[#17243a]"
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  triggerAction('Get Started');
+                }}
+                className="btn-primary-blue rounded-xl py-2.5 text-sm font-semibold text-white"
+              >
+                Get Started
+              </button>
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Subtle Floating Action Feedback Pill */}
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="mx-auto mt-2.5 flex max-w-md items-center justify-between gap-3 rounded-full border border-[#1769ff]/20 bg-white/95 px-4 py-2 text-xs font-medium text-[#102a56] shadow-lg backdrop-blur-xl"
+          >
+            <span>{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="font-semibold text-[#1769ff]"
+            >
+              Dismiss
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

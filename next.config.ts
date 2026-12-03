@@ -9,24 +9,8 @@ const nextConfig: NextConfig = {
     staticGenerationMaxConcurrency: 2,
     staticGenerationMinPagesPerWorker: 50,
   },
-  serverExternalPackages: [
-    'mongoose',
-    'mongodb-memory-server',
-    'bcryptjs',
-    'cloudinary',
-  ],
   images: {
     qualities: [75, 85, 90],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-    ],
   },
   turbopack: {
     rules: {

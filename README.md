@@ -1,39 +1,17 @@
-# ELITE ESTATES — 3D Architectural Real Estate Platform
+# ELITE ESTATES — Premium 3D Real Estate Hero
 
-A full-stack Next.js 16 App Router luxury real estate platform featuring interactive GLB 3D architectural tours, MongoDB + Mongoose persistence, Auth.js v5 authentication, Cloudinary media uploads, and dedicated Client & Admin dashboards.
+An international luxury real estate hero landing experience built with Next.js App Router, React 19, TypeScript, Tailwind CSS v4, Framer Motion, Three.js, React Three Fiber, Drei, and Lucide React.
 
-## Technology Stack
+## Highlights
 
-- **Framework**: Next.js 16 (App Router, Cache Components, Proxy routing, Server Components & Server Actions)
-- **Language & Styling**: TypeScript, Tailwind CSS v4 (`@tailwindcss/turbopack`), Framer Motion, Lucide React
-- **3D Engine**: Three.js, `@react-three/fiber`, `@react-three/drei` (GLB loading, `OrbitControls`, procedural studio lighting, realistic shadows, `ssr: false` dynamic loading, mobile/WebGL fallbacks)
-- **Database & Auth**: MongoDB + Mongoose, Auth.js v5 (`next-auth@beta`), `bcryptjs`, `zod`
-- **Media Storage**: Cloudinary SDK (`cloudinary`) with validated local fallback for development
+- **Floating Glass Navigation Bar**: Sticky responsive navbar with smooth scroll links (`Home`, `Properties`, `About`, `Contact`), `Login`, and `Get Started` actions.
+- **Split-Screen Luxury Hero**: Editorial typography (`#FFFFFF`, `#F3F5F8`, `#1769FF`, `#102A56`, `#17243A`) paired with high-resolution daylight villa photography (`next/image` with fallback support).
+- **Interactive 3D Depth & Spatial Particles**: Mouse-tracked 3D perspective tilt, layered specular sheen, floating white glassmorphism cards (`Luxury Collection`, `Starting From $450,000`, `120+ Available`), and lazy-loaded Three.js / React Three Fiber / Drei ambient depth particles (`ssr: false`, disabled on mobile / `prefers-reduced-motion`).
+- **Animated Horizontal Search Bar**: Interactive `Location`, `Property Type`, `Buy / Rent`, and `Price Range` dropdowns with Framer Motion transitions.
 
-## Quick Start
-
-1. Navigate into `my-app`:
-   ```bash
-   cd my-app
-   ```
-2. Configure environment variables by copying `.env.example` to `.env.local`:
-   - `MONGODB_URI`: MongoDB Atlas or local `mongod` connection string (in local development without `MONGODB_URI`, an automatic local `MongoMemoryServer` instance initializes seamlessly).
-   - `AUTH_SECRET`: Cryptographically secure random secret (`npx auth secret`).
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: Optional for local dev; required for Cloudinary CDN image uploads in production.
-3. Start development server:
-   ```bash
-   npm run dev
-   ```
-4. Build for production:
-   ```bash
-   npm run build
-   npm run start
-   ```
-
-## Regenerating 3D Architectural GLB Models
-
-To rebuild the binary glTF 2.0 `.glb` files in `public/models/`:
+## Run Locally
 
 ```bash
-node scripts/generate-models.mjs
+cd my-app
+npm run dev
 ```
