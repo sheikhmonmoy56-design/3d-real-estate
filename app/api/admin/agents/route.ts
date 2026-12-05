@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdminApi } from '@/lib/admin-auth';
 import { Agent } from '@/models/Agent';
 import { Property } from '@/models/Property';
@@ -100,6 +101,8 @@ export async function POST(request: Request) {
       ipAddress: authResult.ip,
     });
 
+    revalidateTag('storefront', { expire: 0 });
+    revalidatePath('/');
     return NextResponse.json({ id: String(created._id) }, { status: 201 });
   } catch (err) {
     console.error('Agent POST error:', err);

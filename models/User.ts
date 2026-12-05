@@ -92,6 +92,14 @@ const UserSchema = new Schema<IUser>(
 );
 
 UserSchema.index({ role: 1, status: 1 });
+UserSchema.index(
+  { role: 1 },
+  {
+    name: 'unique_single_admin',
+    unique: true,
+    partialFilterExpression: { role: 'admin' },
+  }
+);
 UserSchema.index({ createdAt: -1 });
 
 export const User: Model<IUser> =

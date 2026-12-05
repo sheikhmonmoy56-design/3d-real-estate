@@ -10,10 +10,12 @@ export async function GET(request: Request) {
   if (!authResult.ok) return authResult.response;
 
   const [properties, inquiries, appointments, agents] = await Promise.all([
-    Property.find().lean(),
-    Inquiry.find().lean(),
-    Appointment.find().lean(),
-    Agent.find().lean(),
+    Property.find()
+      .select('title views location.city listingType status agentId')
+      .lean(),
+    Inquiry.find().select('status createdAt').lean(),
+    Appointment.find().select('createdAt agentId').lean(),
+    Agent.find().select('name').lean(),
   ]);
 
   const totalViews = properties.reduce((acc, p) => acc + (p.views || 0), 0);

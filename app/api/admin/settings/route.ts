@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { requireAdminApi } from '@/lib/admin-auth';
 import { WebsiteSettings } from '@/models/WebsiteSettings';
@@ -118,6 +118,7 @@ export async function PUT(request: Request) {
       ipAddress: authResult.ip,
     });
 
+    revalidateTag('storefront', { expire: 0 });
     revalidatePath('/');
     return NextResponse.json({ ok: true });
   } catch (err) {

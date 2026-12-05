@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Suspense } from 'react';
-import { connection } from 'next/server';
 import { Building2, Mail, MapPin, Phone } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { CinematicVideoHero } from '@/components/hero/CinematicVideoHero';
@@ -17,7 +16,6 @@ async function LiveStorefront({
   hasMp4: boolean;
   hasWebm: boolean;
 }) {
-  await connection();
   const { settings, properties } = await getPublicStorefrontData();
 
   return (

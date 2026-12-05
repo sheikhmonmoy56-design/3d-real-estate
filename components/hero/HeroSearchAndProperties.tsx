@@ -12,7 +12,6 @@ import {
   type PropertySearchCriteria,
 } from './PropertySearchBar';
 import { PropertyCard } from './PropertyCard';
-import { PropertyDetailModal } from './PropertyDetailModal';
 import { cn } from '@/lib/utils';
 
 const DEFAULT_CRITERIA: PropertySearchCriteria = {
@@ -52,16 +51,6 @@ export function HeroSearchAndProperties({
   const [savedIds, setSavedIds] = useState<string[]>(() =>
     initialProperties[0] ? [initialProperties[0].id] : []
   );
-  const [selectedProperty, setSelectedProperty] = useState<LuxuryProperty | null>(null);
-
-  const handleSelectProperty = (prop: LuxuryProperty) => {
-    setSelectedProperty(prop);
-    if (/^[a-f0-9]{24}$/i.test(prop.id)) {
-      void fetch(`/api/properties/${prop.id}/view`, { method: 'POST' }).catch(
-        () => undefined
-      );
-    }
-  };
 
   const filteredProperties = useMemo(() => {
     return initialProperties.filter((prop) => {
@@ -217,7 +206,6 @@ export function HeroSearchAndProperties({
               <PropertyCard
                 key={property.id}
                 property={property}
-                onSelect={handleSelectProperty}
                 isSaved={savedIds.includes(property.id)}
                 onToggleSave={toggleSave}
               />
@@ -225,11 +213,6 @@ export function HeroSearchAndProperties({
           </div>
         )}
       </section>
-
-      <PropertyDetailModal
-        property={selectedProperty}
-        onClose={() => setSelectedProperty(null)}
-      />
     </>
   );
 }

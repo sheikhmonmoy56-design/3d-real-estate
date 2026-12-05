@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { requireAdminApi } from '@/lib/admin-auth';
 import { Property } from '@/models/Property';
@@ -113,6 +113,7 @@ export async function PATCH(
         summary: `Updated status/featured flags on "${updated.title}"`,
         ipAddress: authResult.ip,
       });
+      revalidateTag('storefront', { expire: 0 });
       revalidatePath('/');
       return NextResponse.json({ ok: true });
     }
@@ -206,6 +207,7 @@ export async function PATCH(
       ipAddress: authResult.ip,
     });
 
+    revalidateTag('storefront', { expire: 0 });
     revalidatePath('/');
     return NextResponse.json({ ok: true });
   } catch (err) {
@@ -242,6 +244,7 @@ export async function DELETE(
     ipAddress: authResult.ip,
   });
 
+  revalidateTag('storefront', { expire: 0 });
   revalidatePath('/');
   return NextResponse.json({ ok: true });
 }

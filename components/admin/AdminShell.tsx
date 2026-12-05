@@ -55,6 +55,7 @@ export function AdminShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const isActive = (href: string) => {
     if (href === '/admin') return pathname === '/admin';
@@ -65,12 +66,18 @@ export function AdminShell({
   };
 
   const handleLogout = async () => {
-    await signOut({ callbackUrl: '/admin/login' });
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await signOut({ callbackUrl: '/login' });
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const renderSidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col justify-between">
-      <div>
+    <div className="flex h-full flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-3">
         {/* Brand Header */}
         <div className="flex items-center justify-between border-b border-slate-200/75 px-4 py-4">
           <Link href="/admin" className="flex items-center gap-2.5 overflow-hidden">
@@ -149,14 +156,17 @@ export function AdminShell({
       </div>
 
       {/* Bottom Logout */}
-      <div className="border-t border-slate-200/75 p-3">
+      <div className="shrink-0 border-t border-slate-200/75 p-3">
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-50"
+          disabled={loggingOut}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          {(!collapsed || isMobile) && <span>Logout</span>}
+          {(!collapsed || isMobile) && (
+            <span>{loggingOut ? 'Logging out...' : 'Logout'}</span>
+          )}
         </button>
       </div>
     </div>
@@ -262,6 +272,20 @@ export function AdminShell({
                   {admin.name}
                 </span>
               </Link>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                aria-label="Logout"
+                title="Logout"
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-60"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">
+                  {loggingOut ? 'Logging out...' : 'Logout'}
+                </span>
+              </button>
             </div>
           </div>
         </header>

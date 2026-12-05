@@ -20,12 +20,16 @@ declare global {
 async function runSeed(): Promise<void> {
   await connectToDatabase();
 
-  // 1. Ensure at least one active Admin exists (never exposed publicly)
-  const adminExists = await User.exists({ role: 'admin' });
-  let adminUser = adminExists
-    ? await User.findOne({ role: 'admin' })
-    : null;
+  // Check core entities in one parallel round-trip before falling back to seeding
+  const [existingAdmin, settingsExist, existingPropCount] = await Promise.all([
+    User.findOne({ role: 'admin' }).select('_id email name').lean(),
+    WebsiteSettings.exists({ key: 'default' }),
+    Property.estimatedDocumentCount(),
+  ]);
 
+  let adminUser: { _id: unknown; email?: string; name?: string } | null = existingAdmin;
+
+  // 1. Ensure at least one active Admin exists (never exposed publicly)
   if (!adminUser) {
     const adminEmail = (
       process.env.SEED_ADMIN_EMAIL || 'admin@eliteestates.com'
@@ -48,7 +52,6 @@ async function runSeed(): Promise<void> {
   }
 
   // 2. Ensure WebsiteSettings singleton exists
-  const settingsExist = await WebsiteSettings.exists({ key: 'default' });
   if (!settingsExist) {
     await WebsiteSettings.create({
       key: 'default',
@@ -73,7 +76,6 @@ async function runSeed(): Promise<void> {
   }
 
   // Short-circuit rest if catalog is already initialized
-  const existingPropCount = await Property.countDocuments();
   if (existingPropCount > 0) {
     return;
   }

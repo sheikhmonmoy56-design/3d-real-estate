@@ -4,12 +4,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    cpus: 1,
     memoryBasedWorkersCount: true,
-    staticGenerationMaxConcurrency: 2,
-    staticGenerationMinPagesPerWorker: 50,
+    optimizePackageImports: ['framer-motion', 'three', '@react-three/drei'],
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
     qualities: [75, 85, 90],
     remotePatterns: [
       {

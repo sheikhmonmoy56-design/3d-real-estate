@@ -9,7 +9,7 @@ import {
 import { logAdminActivity } from '@/lib/audit';
 
 export async function GET(request: Request) {
-  const authResult = await requireAdminApi(request);
+  const authResult = await requireAdminApi(request, { includeHistory: true });
   if (!authResult.ok) return authResult.response;
 
   const u = authResult.admin;

@@ -135,7 +135,7 @@ const FLOATING_STATS = [
   },
 ] as const;
 
-const SCENE_DURATION_MS = 2800;
+const SCENE_DURATION_MS = 4000;
 const emptySubscribe = () => () => {};
 
 export function CinematicVideoHero({
@@ -215,14 +215,6 @@ export function CinematicVideoHero({
 
     return () => window.clearInterval(timer);
   }, [hasVideoSource, prefersReducedMotion]);
-
-  // Preload upcoming scene images cleanly for zero-flicker crossfade
-  useEffect(() => {
-    if (hasVideoSource || typeof window === 'undefined') return;
-    const nextIdx = (chapterIdx + 1) % HERO_CHAPTERS.length;
-    const preloader = new window.Image();
-    preloader.src = HERO_CHAPTERS[nextIdx].image;
-  }, [chapterIdx, hasVideoSource]);
 
   const handleScrollDown = () => {
     const target =
@@ -310,9 +302,8 @@ export function CinematicVideoHero({
                 src={activeChapter.image}
                 alt={activeChapter.alt}
                 fill
-                priority
-                loading="eager"
-                quality={90}
+                priority={chapterIdx === 0}
+                quality={75}
                 sizes="100vw"
                 className="object-cover object-center"
               />
@@ -338,10 +329,10 @@ export function CinematicVideoHero({
       <HeroAmbient3DLoader pointerOffset={pointerOffset} />
 
       {/* Top Spacer for Fixed Floating Navbar */}
-      <div className="h-24 shrink-0 sm:h-28" />
+      <div className="h-20 shrink-0 md:h-28" />
 
-      {/* 4. Main Foreground Stage: Left-Center Editorial Content + Right Floating Glass Cards */}
-      <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-6 sm:px-6 lg:px-8">
+      {/* 4. Main Foreground Stage: Top-Aligned on Mobile, Center Editorial on Desktop */}
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-start px-4 pb-6 pt-2 sm:px-6 md:items-center md:py-6 lg:px-8">
         <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Left-Center Hero Copy & CTAs */}
           <motion.div
@@ -351,7 +342,7 @@ export function CinematicVideoHero({
               hidden: {},
               visible: { transition: { staggerChildren: 0.1 } },
             }}
-            className="max-w-2xl space-y-6 lg:col-span-7"
+            className="max-w-2xl space-y-4 sm:space-y-6 lg:col-span-7"
           >
             {/* Small Badge */}
             <motion.div

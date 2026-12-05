@@ -80,9 +80,13 @@ interface OverviewPayload {
 
 const PIE_COLORS = ['#1769ff', '#0ea5e9', '#102a56', '#60a5fa', '#64748b', '#93c5fd'];
 
-export function DashboardOverviewClient() {
-  const [data, setData] = useState<OverviewPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+export function DashboardOverviewClient({
+  initialData = null,
+}: {
+  initialData?: OverviewPayload | null;
+}) {
+  const [data, setData] = useState<OverviewPayload | null>(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
 
   const loadOverview = async () => {
@@ -101,8 +105,28 @@ export function DashboardOverviewClient() {
   };
 
   useEffect(() => {
-    void loadOverview();
-  }, []);
+    if (initialData) return;
+    let cancelled = false;
+    fetch('/api/admin/overview', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Failed to load overview statistics');
+        return (await res.json()) as OverviewPayload;
+      })
+      .then((json) => {
+        if (!cancelled) setData(json);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Unable to fetch data');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialData]);
 
   if (loading && !data) return <AdminSkeleton rows={5} />;
 

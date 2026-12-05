@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { requireAdminApi } from '@/lib/admin-auth';
 import { Agent } from '@/models/Agent';
@@ -78,6 +79,8 @@ export async function PATCH(
       ipAddress: authResult.ip,
     });
 
+    revalidateTag('storefront', { expire: 0 });
+    revalidatePath('/');
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('Agent PATCH error:', err);
@@ -113,5 +116,7 @@ export async function DELETE(
     ipAddress: authResult.ip,
   });
 
+  revalidateTag('storefront', { expire: 0 });
+  revalidatePath('/');
   return NextResponse.json({ ok: true });
 }

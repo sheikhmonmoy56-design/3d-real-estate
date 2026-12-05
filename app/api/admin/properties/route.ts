@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { requireAdminApi } from '@/lib/admin-auth';
 import { Property } from '@/models/Property';
@@ -193,6 +193,7 @@ export async function POST(request: Request) {
       ipAddress: authResult.ip,
     });
 
+    revalidateTag('storefront', { expire: 0 });
     revalidatePath('/');
     return NextResponse.json({ id: String(created._id), slug: created.slug }, { status: 201 });
   } catch (err) {
@@ -245,6 +246,7 @@ export async function PATCH(request: Request) {
       ipAddress: authResult.ip,
     });
 
+    revalidateTag('storefront', { expire: 0 });
     revalidatePath('/');
     return NextResponse.json({ ok: true, count: ids.length });
   } catch (err) {

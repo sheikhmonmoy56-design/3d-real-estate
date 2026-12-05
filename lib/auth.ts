@@ -8,6 +8,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { ensureSeedData } from '@/lib/seed';
 import { User } from '@/models/User';
 import { logAdminActivity } from '@/lib/audit';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 const credentialsSchema = z.object({
   email: z.string().trim().email(),
@@ -38,6 +39,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const password = parsed.data.password;
         const rememberMe = parsed.data.rememberMe;
 
+        const ip =
+          req?.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
+          req?.headers?.get?.('x-real-ip') ||
+          'local';
+        const rl = checkRateLimit(`auth-login:${ip}:${email}`, 15, 5 * 60_000);
+        if (!rl.allowed) {
+          return null;
+        }
+
         await connectToDatabase();
         await ensureSeedData();
 
@@ -51,10 +61,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const ip =
-          req?.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
-          req?.headers?.get?.('x-real-ip') ||
-          'local';
         const userAgent =
           req?.headers?.get?.('user-agent')?.slice(0, 180) || 'Browser';
 

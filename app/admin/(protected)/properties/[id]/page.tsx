@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import mongoose from 'mongoose';
@@ -7,8 +8,9 @@ import { Property } from '@/models/Property';
 import { Category } from '@/models/Category';
 import { Agent } from '@/models/Agent';
 import { PropertyFormClient } from '@/components/admin/PropertyFormClient';
+import { AdminSkeleton } from '@/components/admin/AdminPrimitives';
 
-export default async function EditPropertyPage({
+async function EditPropertyContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -20,12 +22,12 @@ export default async function EditPropertyPage({
   }
 
   await connectToDatabase();
-  await ensureSeedData();
 
   const [prop, categories, agents] = await Promise.all([
     Property.findById(id).lean(),
-    Category.find().sort({ displayOrder: 1 }).lean(),
-    Agent.find().sort({ name: 1 }).lean(),
+    Category.find().sort({ displayOrder: 1 }).select('_id name').lean(),
+    Agent.find().sort({ name: 1 }).select('_id name title').lean(),
+    ensureSeedData(),
   ]);
 
   if (!prop) {
@@ -75,5 +77,17 @@ export default async function EditPropertyPage({
         keywords: (prop.seo?.keywords || []).join(', '),
       }}
     />
+  );
+}
+
+export default function EditPropertyPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<AdminSkeleton rows={6} />}>
+      <EditPropertyContent params={params} />
+    </Suspense>
   );
 }

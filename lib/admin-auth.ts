@@ -1,33 +1,51 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
+import type mongoose from 'mongoose';
 import { auth } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { ensureSeedData } from '@/lib/seed';
-import { User, type IUser } from '@/models/User';
+import { User, type ILoginHistoryEntry } from '@/models/User';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
-export async function requireAdminPage(): Promise<IUser> {
+export interface AdminActor {
+  _id: mongoose.Types.ObjectId;
+  name: string;
+  email: string;
+  avatar?: string;
+  phone?: string;
+  role: 'customer' | 'admin';
+  status: 'active' | 'suspended';
+  lastLoginAt?: Date;
+  loginHistory?: ILoginHistoryEntry[];
+}
+
+export async function requireAdminPage(): Promise<AdminActor> {
   const session = await auth();
   if (!session?.user?.id || session.user.role !== 'admin') {
-    redirect('/admin/login');
+    redirect('/login');
   }
 
   await connectToDatabase();
-  await ensureSeedData();
+  const [adminUser] = await Promise.all([
+    User.findById(session.user.id)
+      .select('_id name email avatar role status')
+      .lean<AdminActor | null>(),
+    ensureSeedData(),
+  ]);
 
-  const adminUser = await User.findById(session.user.id);
   if (!adminUser || adminUser.role !== 'admin' || adminUser.status !== 'active') {
-    redirect('/admin/login?error=unauthorized');
+    redirect('/login?error=unauthorized');
   }
 
   return adminUser;
 }
 
 export async function requireAdminApi(
-  request: Request
+  request: Request,
+  options?: { includeHistory?: boolean }
 ): Promise<
-  | { ok: true; admin: IUser; ip: string }
+  | { ok: true; admin: AdminActor; ip: string }
   | { ok: false; response: NextResponse }
 > {
   const ip = getClientIp(request);
@@ -58,9 +76,14 @@ export async function requireAdminApi(
   }
 
   await connectToDatabase();
-  await ensureSeedData();
+  const projection = options?.includeHistory
+    ? '_id name email avatar phone role status lastLoginAt loginHistory'
+    : '_id name email avatar role status';
 
-  const adminUser = await User.findById(session.user.id);
+  const adminUser = await User.findById(session.user.id)
+    .select(projection)
+    .lean<AdminActor | null>();
+
   if (!adminUser || adminUser.role !== 'admin' || adminUser.status !== 'active') {
     return {
       ok: false,

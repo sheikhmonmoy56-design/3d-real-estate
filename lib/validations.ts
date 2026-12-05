@@ -147,3 +147,20 @@ export const publicAppointmentSchema = z.object({
   scheduledDate: z.string().trim().min(4),
   timeSlot: z.string().trim().min(2).default('11:00 AM'),
 });
+
+export const clientRegisterSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
+    email: z.string().trim().email('Please enter a valid email address'),
+    phone: z.string().trim().max(40).optional().default(''),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .regex(/[A-Z]/, 'Password must include at least one uppercase letter')
+      .regex(/[0-9]/, 'Password must include at least one number'),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });

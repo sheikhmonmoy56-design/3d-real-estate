@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 const HeroAmbient3DScene = dynamic(() => import('./HeroAmbient3DScene'), {
   ssr: false,
@@ -37,8 +37,32 @@ export function HeroAmbient3DLoader({
     canRenderHero3D,
     () => false
   );
+  const [idleReady, setIdleReady] = useState(false);
 
-  if (!enabled) {
+  useEffect(() => {
+    if (!enabled) return;
+
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setIdleReady(true);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(activate, { timeout: 900 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+
+    const timer = window.setTimeout(activate, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [enabled]);
+
+  if (!enabled || !idleReady) {
     return null;
   }
 

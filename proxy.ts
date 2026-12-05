@@ -13,7 +13,12 @@ export const proxy = auth((req) => {
     if (isAdmin) {
       return NextResponse.redirect(new URL('/admin', req.url));
     }
-    return NextResponse.next();
+    const loginUrl = new URL('/login', req.url);
+    const callbackUrl = req.nextUrl.searchParams.get('callbackUrl');
+    if (callbackUrl) {
+      loginUrl.searchParams.set('callbackUrl', callbackUrl);
+    }
+    return NextResponse.redirect(loginUrl);
   }
 
   if (pathname.startsWith('/api/admin')) {
@@ -27,10 +32,13 @@ export const proxy = auth((req) => {
   }
 
   if (pathname.startsWith('/admin')) {
-    if (!session?.user || !isAdmin) {
-      const loginUrl = new URL('/admin/login', req.url);
+    if (!session?.user) {
+      const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('callbackUrl', `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
+    }
+    if (!isAdmin) {
+      return NextResponse.redirect(new URL('/', req.url));
     }
   }
 

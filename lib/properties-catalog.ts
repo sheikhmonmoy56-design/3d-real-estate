@@ -7,11 +7,15 @@ export type PropertyCategoryType =
 
 export interface LuxuryProperty {
   id: string;
+  slug?: string;
   title: string;
   subtitle: string;
   description: string;
   location: string;
+  state?: string;
+  country?: string;
   neighborhood: string;
+  address?: string;
   propertyType: PropertyCategoryType;
   mode: ListingMode;
   price: number;
@@ -20,9 +24,11 @@ export interface LuxuryProperty {
   baths: number;
   areaSqFt: number;
   yearBuilt: number;
+  parking?: number;
   architect: string;
   images: string[];
   features: string[];
+  modelUrl?: string;
   agent: {
     name: string;
     role: string;
