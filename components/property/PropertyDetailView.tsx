@@ -13,7 +13,6 @@ import {
   Calendar,
   Car,
   Check,
-  CheckCircle2,
   Compass,
   Heart,
   Mail,
@@ -25,17 +24,8 @@ import {
 import type { LuxuryProperty } from '@/lib/properties-catalog';
 import type { PublicSiteSettings } from '@/lib/public-site-data';
 import { PropertyCard } from '@/components/hero/PropertyCard';
+import { AdvisorContactCard } from '@/components/property/AdvisorContactCard';
 import { cn } from '@/lib/utils';
-
-type ContactTab = 'viewing' | 'inquiry';
-
-const TIME_SLOTS = [
-  '10:00 AM',
-  '11:00 AM',
-  '01:30 PM',
-  '03:30 PM',
-  '05:00 PM',
-] as const;
 
 export function PropertyDetailView({
   property,
@@ -49,26 +39,12 @@ export function PropertyDetailView({
   const images = property.images.length
     ? property.images
     : ['/images/villa-azure.jpg'];
+  const contactHref = `/properties/${encodeURIComponent(property.slug || property.id)}/contact`;
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [imgFallback, setImgFallback] = useState<Record<number, string>>({});
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [copiedLink, setCopiedLink] = useState(false);
-
-  const [contactTab, setContactTab] = useState<ContactTab>('viewing');
-  const [visitorName, setVisitorName] = useState('');
-  const [visitorEmail, setVisitorEmail] = useState('');
-  const [visitorPhone, setVisitorPhone] = useState('');
-  const [visitDate, setVisitDate] = useState(() =>
-    new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10)
-  );
-  const [timeSlot, setTimeSlot] = useState<string>('11:00 AM');
-  const [inquiryMessage, setInquiryMessage] = useState(
-    `I would like additional floor plans and private dossier details for ${property.title}.`
-  );
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (/^[a-f0-9]{24}$/i.test(property.id)) {
@@ -91,81 +67,6 @@ export function PropertyDetailView({
       window.setTimeout(() => setCopiedLink(false), 2200);
     } catch {
       setCopiedLink(false);
-    }
-  };
-
-  const handleViewingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-    setSuccessMsg(null);
-    setSubmitting(true);
-
-    try {
-      const res = await fetch('/api/appointments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: visitorName,
-          customerEmail: visitorEmail,
-          customerPhone: visitorPhone,
-          propertyId: /^[a-f0-9]{24}$/i.test(property.id)
-            ? property.id
-            : undefined,
-          propertyTitle: property.title,
-          scheduledDate: visitDate,
-          timeSlot,
-        }),
-      });
-      const json = (await res.json().catch(() => null)) as {
-        error?: string;
-      } | null;
-      if (!res.ok) throw new Error(json?.error || 'Could not submit viewing request');
-      setSuccessMsg(
-        `Private viewing request confirmed with ${property.agent.name} for ${visitDate} at ${timeSlot}.`
-      );
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : 'Unable to book viewing right now.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleInquirySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-    setSuccessMsg(null);
-    setSubmitting(true);
-
-    try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: visitorName,
-          customerEmail: visitorEmail,
-          customerPhone: visitorPhone,
-          propertyId: /^[a-f0-9]{24}$/i.test(property.id)
-            ? property.id
-            : undefined,
-          propertyTitle: property.title,
-          message: inquiryMessage,
-        }),
-      });
-      const json = (await res.json().catch(() => null)) as {
-        error?: string;
-      } | null;
-      if (!res.ok) throw new Error(json?.error || 'Could not send inquiry');
-      setSuccessMsg(
-        `Your inquiry for ${property.title} has been assigned to ${property.agent.name}.`
-      );
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : 'Unable to send inquiry right now.'
-      );
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -226,59 +127,9 @@ export function PropertyDetailView({
           </div>
         </div>
 
-        {/* Property Header */}
-        <div className="mb-8 flex flex-col justify-between gap-5 rounded-[28px] border border-[#d5e3f8] bg-white/90 p-6 shadow-[0_20px_50px_-24px_rgba(16,42,86,0.16)] backdrop-blur-xl sm:p-8 lg:flex-row lg:items-end">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  'rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider',
-                  property.mode === 'Buy'
-                    ? 'bg-[#1769ff] text-white'
-                    : 'bg-[#102a56] text-sky-200'
-                )}
-              >
-                {property.mode}
-              </span>
-              <span className="rounded-full border border-[#c7daf8] bg-[#f3f7ff] px-3 py-1 text-[11px] font-semibold text-[#102a56]">
-                {property.propertyType}
-              </span>
-              {property.location && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1769ff]">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {property.location}
-                </span>
-              )}
-            </div>
-
-            <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-[#102a56] sm:text-4xl">
-              {property.title}
-            </h1>
-            {property.subtitle && (
-              <p className="max-w-2xl text-sm leading-relaxed text-[#17243a]/75 sm:text-base">
-                {property.subtitle}
-              </p>
-            )}
-            {fullLocationLine && (
-              <p className="text-xs font-medium text-slate-500">
-                {fullLocationLine}
-              </p>
-            )}
-          </div>
-
-          <div className="shrink-0 lg:text-right">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769ff]">
-              Asking Representation
-            </p>
-            <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-[#102a56] sm:text-4xl">
-              {property.priceDisplay}
-            </p>
-          </div>
-        </div>
-
         {/* Main Gallery + Sidebar */}
         <div className="grid gap-8 lg:grid-cols-12">
-          {/* Left Column: Gallery, Overview, Specs & Amenities */}
+          {/* Left Column: Gallery, Property Header, Mobile Contact CTA, Specs & Amenities */}
           <div className="space-y-8 lg:col-span-8">
             {/* Gallery */}
             <div className="rounded-[28px] border border-[#d5e3f8] bg-white p-3 shadow-[0_20px_50px_-24px_rgba(16,42,86,0.16)] sm:p-4">
@@ -331,6 +182,87 @@ export function PropertyDetailView({
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Mobile Contact Us CTA (navigates to dedicated Agent & Booking page) */}
+            <div className="flex flex-col gap-3 rounded-[24px] border border-[#c7daf8] bg-white/95 p-4 shadow-[0_16px_38px_-20px_rgba(16,42,86,0.18)] sm:flex-row sm:items-center sm:justify-between lg:hidden">
+              <div className="flex items-center gap-3">
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-slate-200">
+                  <Image
+                    src={property.agent.image}
+                    alt={property.agent.name}
+                    fill
+                    sizes="44px"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#1769ff]">
+                    Listing Advisor
+                  </p>
+                  <p className="truncate text-sm font-bold text-[#102a56]">
+                    {property.agent.name}
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href={contactHref}
+                className="btn-primary-blue inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-6 text-xs font-bold text-white transition active:scale-[0.98] sm:w-auto"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                <span>Contact Us</span>
+              </Link>
+            </div>
+
+            {/* Property Header */}
+            <div className="flex flex-col justify-between gap-5 rounded-[28px] border border-[#d5e3f8] bg-white/90 p-6 shadow-[0_20px_50px_-24px_rgba(16,42,86,0.16)] backdrop-blur-xl sm:p-8 lg:flex-row lg:items-end">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={cn(
+                      'rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider',
+                      property.mode === 'Buy'
+                        ? 'bg-[#1769ff] text-white'
+                        : 'bg-[#102a56] text-sky-200'
+                    )}
+                  >
+                    {property.mode}
+                  </span>
+                  <span className="rounded-full border border-[#c7daf8] bg-[#f3f7ff] px-3 py-1 text-[11px] font-semibold text-[#102a56]">
+                    {property.propertyType}
+                  </span>
+                  {property.location && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1769ff]">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {property.location}
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-[#102a56] sm:text-4xl">
+                  {property.title}
+                </h1>
+                {property.subtitle && (
+                  <p className="max-w-2xl text-sm leading-relaxed text-[#17243a]/75 sm:text-base">
+                    {property.subtitle}
+                  </p>
+                )}
+                {fullLocationLine && (
+                  <p className="text-xs font-medium text-slate-500">
+                    {fullLocationLine}
+                  </p>
+                )}
+              </div>
+
+              <div className="shrink-0 lg:text-right">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769ff]">
+                  Asking Representation
+                </p>
+                <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-[#102a56] sm:text-4xl">
+                  {property.priceDisplay}
+                </p>
+              </div>
             </div>
 
             {/* Key Architectural Specs */}
@@ -433,163 +365,13 @@ export function PropertyDetailView({
             </div>
           </div>
 
-          {/* Right Column: Sticky Advisor & Private Viewing / Inquiry */}
-          <aside className="lg:col-span-4">
-            <div className="sticky top-24 space-y-5 rounded-[28px] border border-[#d5e3f8] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,42,86,0.18)]">
-              <div className="flex items-center gap-3.5 border-b border-slate-100 pb-5">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-slate-200">
-                  <Image
-                    src={property.agent.image}
-                    alt={property.agent.name}
-                    fill
-                    sizes="56px"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#1769ff]">
-                    Listing Advisor
-                  </p>
-                  <p className="truncate text-base font-bold text-[#102a56]">
-                    {property.agent.name}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">
-                    {property.agent.role}
-                  </p>
-                </div>
-                <a
-                  href={`tel:${property.agent.phone}`}
-                  title={property.agent.phone}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-[#f3f5f8] text-[#1769ff] transition hover:bg-[#1769ff] hover:text-white"
-                >
-                  <Phone className="h-4 w-4" />
-                </a>
-              </div>
-
-              {/* Tab Switcher */}
-              <div className="grid grid-cols-2 rounded-2xl border border-slate-200/80 bg-[#f3f5f8] p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContactTab('viewing');
-                    setFormError(null);
-                    setSuccessMsg(null);
-                  }}
-                  className={cn(
-                    'rounded-xl py-2 text-xs font-bold transition',
-                    contactTab === 'viewing'
-                      ? 'bg-white text-[#102a56] shadow-sm'
-                      : 'text-slate-500 hover:text-[#102a56]'
-                  )}
-                >
-                  Book Viewing
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContactTab('inquiry');
-                    setFormError(null);
-                    setSuccessMsg(null);
-                  }}
-                  className={cn(
-                    'rounded-xl py-2 text-xs font-bold transition',
-                    contactTab === 'inquiry'
-                      ? 'bg-white text-[#102a56] shadow-sm'
-                      : 'text-slate-500 hover:text-[#102a56]'
-                  )}
-                >
-                  Send Inquiry
-                </button>
-              </div>
-
-              {successMsg && (
-                <div className="flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>{successMsg}</span>
-                </div>
-              )}
-
-              {formError && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-                  {formError}
-                </div>
-              )}
-
-              <form
-                onSubmit={
-                  contactTab === 'viewing'
-                    ? handleViewingSubmit
-                    : handleInquirySubmit
-                }
-                className="space-y-3"
-              >
-                <input
-                  required
-                  value={visitorName}
-                  onChange={(e) => setVisitorName(e.target.value)}
-                  placeholder="Full Name"
-                  className="h-11 w-full rounded-2xl border border-slate-200 bg-[#f8faff] px-3.5 text-xs font-medium text-[#102a56] outline-none transition focus:border-[#1769ff] focus:bg-white"
-                />
-                <input
-                  required
-                  type="email"
-                  value={visitorEmail}
-                  onChange={(e) => setVisitorEmail(e.target.value)}
-                  placeholder="Email Address"
-                  className="h-11 w-full rounded-2xl border border-slate-200 bg-[#f8faff] px-3.5 text-xs font-medium text-[#102a56] outline-none transition focus:border-[#1769ff] focus:bg-white"
-                />
-                <input
-                  type="tel"
-                  value={visitorPhone}
-                  onChange={(e) => setVisitorPhone(e.target.value)}
-                  placeholder="Phone (Optional)"
-                  className="h-11 w-full rounded-2xl border border-slate-200 bg-[#f8faff] px-3.5 text-xs font-medium text-[#102a56] outline-none transition focus:border-[#1769ff] focus:bg-white"
-                />
-
-                {contactTab === 'viewing' ? (
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <input
-                      required
-                      type="date"
-                      value={visitDate}
-                      onChange={(e) => setVisitDate(e.target.value)}
-                      className="h-11 w-full rounded-2xl border border-slate-200 bg-[#f8faff] px-3 text-xs font-medium text-[#102a56] outline-none transition focus:border-[#1769ff] focus:bg-white"
-                    />
-                    <select
-                      value={timeSlot}
-                      onChange={(e) => setTimeSlot(e.target.value)}
-                      className="h-11 w-full rounded-2xl border border-slate-200 bg-[#f8faff] px-3 text-xs font-medium text-[#102a56] outline-none transition focus:border-[#1769ff] focus:bg-white"
-                    >
-                      {TIME_SLOTS.map((slot) => (
-                        <option key={slot} value={slot}>
-                          {slot}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : (
-                  <textarea
-                    required
-                    rows={3}
-                    value={inquiryMessage}
-                    onChange={(e) => setInquiryMessage(e.target.value)}
-                    placeholder="Tell us about your timeline or questions..."
-                    className="w-full rounded-2xl border border-slate-200 bg-[#f8faff] p-3.5 text-xs font-medium text-[#102a56] outline-none transition focus:border-[#1769ff] focus:bg-white"
-                  />
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-primary-blue h-11 w-full rounded-full text-xs font-bold text-white transition active:scale-[0.99] disabled:opacity-70"
-                >
-                  {submitting
-                    ? 'Submitting...'
-                    : contactTab === 'viewing'
-                      ? 'Request Private Viewing'
-                      : 'Send Residence Inquiry'}
-                </button>
-              </form>
+          {/* Right Column (Desktop): Sticky Advisor & Private Viewing / Inquiry */}
+          <aside
+            id="advisor-panel"
+            className="hidden lg:col-span-4 lg:block"
+          >
+            <div className="sticky top-24 rounded-[28px] border border-[#d5e3f8] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,42,86,0.18)]">
+              <AdvisorContactCard property={property} />
             </div>
           </aside>
         </div>
